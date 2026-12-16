@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAPQUID — Learning Universe</title>
+<style>
+:root{--bg:#100d35;--purple:#7045d8;--deep:#21164c;--ink:#252044;--white:#fff;--muted:#cfc7ed;--cyan:#64e4ff;--green:#b9efc4;--red:#ffc3c3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#020617 0%,#0b1f4d 52%,#000000 100%);color:white;min-height:100vh;background-attachment:fixed}
+header{background:#020617;padding:18px;text-align:center;font-size:28px;font-weight:bold;letter-spacing:3px;position:sticky;top:0;z-index:5}
+.container{max-width:1150px;margin:auto;padding:16px}.card{background:white;color:var(--ink);padding:20px;border-radius:18px;margin-bottom:18px;box-shadow:0 5px 18px #0003}
+button{background:var(--purple);color:white;border:0;border-radius:10px;padding:11px 15px;margin:5px 3px;font-weight:bold;cursor:pointer}button:hover{background:#4826a5}button:disabled{background:#aaa;cursor:not-allowed}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;margin:8px 0 14px;font-size:15px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:16px}nav button{background:#28205c}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:#eee8ff;padding:14px;text-align:center;border-radius:12px;font-weight:bold;color:var(--ink)}.stat span{display:block;color:var(--purple);font-size:24px;margin-top:7px}
+.avatar-stage{background:linear-gradient(145deg,#020617,#0b1f4d);border-radius:20px;padding:20px;text-align:center;color:white}
+.avatar-model{cursor:pointer;transition:transform .18s,box-shadow .18s}.avatar-model:hover{transform:scale(1.02);box-shadow:0 0 30px #64e4ff}.avatar-model{width:min(100%,390px);min-height:245px;margin:15px auto;border:3px solid white;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 0 25px #c4a5ff;background:radial-gradient(circle at 50% 35%,#7965bd,#21164c 72%);display:flex;align-items:center;justify-content:center;gap:24px}
+.person{height:185px;width:112px;position:relative;display:flex;align-items:center;flex-direction:column}
+.head{width:53px;height:53px;background:#dba77f;border:3px solid #f6d1ae;border-radius:50%;position:relative;z-index:2}.hair{position:absolute;top:-4px;left:0;width:52px;height:20px;background:#29233a;border-radius:28px 28px 8px 8px}
+.torso{width:92px;height:78px;margin-top:-2px;border:4px solid #d6e9ff;border-radius:18px 18px 10px 10px;background:var(--suit,#467be9);position:relative}
+.torso:after{content:"";position:absolute;left:40px;top:0;height:68px;border-left:3px solid #ffffff70}
+.legs{display:flex;gap:9px}.legs i{width:34px;height:48px;background:#27385f;border:3px solid #9eb5e5;border-radius:7px 7px 12px 12px}
+.gadget-icon{font-size:42px;align-self:center;filter:drop-shadow(0 3px 3px #0008)}
+.avatar-info{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap;padding:10px;background:#17103ddd;color:white}
+.aaplp{font-size:13px;font-weight:900;letter-spacing:2px;padding:7px 14px;border-radius:10px;color:#17103d;background:linear-gradient(90deg,#ff5252,#ffbd4a,#fff45c,#50dc80,#4abaff,#b46aff);box-shadow:0 0 16px #d6aaff;margin:8px auto;display:inline-block}
+.item{display:inline-block;background:#eee8ff;color:#242044;padding:14px;border-radius:12px;margin:7px;min-width:145px;text-align:center;vertical-align:top}
+.item .icon{font-size:38px}.common{border:3px solid #aaa}.rare{border:3px solid #3988e9}.epic{border:3px solid #a34be8}.legendary{border:3px solid #e8a526}.exclusive{border:3px solid #e94f9b}.mythical{border:3px solid #ffcf33;box-shadow:0 0 16px #b46aff;background:linear-gradient(145deg,#fff7d6,#e9ddff)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{background:#eee;color:#333;padding:10px 3px;border-radius:8px;text-align:center;min-height:48px}.done{background:#b9efc4;color:#145c2b}.missed{background:#ffc3c3;color:#8d1e29}.today{outline:3px solid #7045d8}
+.option{display:block;width:100%;text-align:left;background:#eee8ff;color:#222;margin:7px 0}.correct{background:#b9efc4!important;color:#145c2b}.wrong{background:#ffc3c3!important;color:#8d1e29}
+.cartline{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding:10px;gap:8px}.notice{background:#eee8ff;border-left:5px solid var(--purple);padding:12px;border-radius:9px;line-height:1.5}
+.inactivity-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.lock-screen{position:fixed;inset:0;z-index:10000;background:rgba(13,8,34,.96);display:flex;align-items:center;justify-content:center;padding:18px}
+.lock-panel{width:min(100%,460px);background:#fff;color:#252044;border-radius:20px;padding:25px;text-align:center;box-shadow:0 12px 50px #0008}
+.lock-panel h1{margin-top:0}.lock-panel p{line-height:1.5}.lock-panel input{font-size:18px}
+.progress{height:13px;background:#ddd;border-radius:20px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,#7045d8,#c07cff);width:0}
+.small{font-size:13px;color:#766b99}.white-small{font-size:13px;color:#e5dcff}footer{text-align:center;padding:20px;color:#ddd}
+a{color:#5c35b8;font-weight:bold}.row{display:flex;gap:15px;flex-wrap:wrap}.row>*{flex:1;min-width:260px}
+@media(max-width:600px){header{font-size:23px}.container{padding:10px}.card{padding:15px}.avatar-model{gap:8px}.calendar{gap:3px}.day{font-size:12px;padding:8px 1px}}
+</style>
+</head>
+<body>
+<header>🚀 AAPQUID</header>
+<div class="container">
+ <section id="login" class="card" style="max-width:470px;margin:7vh auto">
+  <h1>Welcome to AAPQUID!</h1><p>Your Learning Universe Starts Here.</p>
+  <h3>Student: Arihant | Class 6</h3>
+  <label for="loginPassword">Enter your login password</label>
+  <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+  <button id="loginButton" type="button">LOGIN 🚀</button><p id="loginMessage" role="status"></p>
+  <p class="small">Demo password: <b>AAP152429</b>. Your progress is saved in this browser on this device.</p>
+ </section>
+
+ <div id="app" class="hidden">
+  <nav>
+   <button data-page="home">🏠 Home</button><button data-page="worksheet">📘 Worksheets</button>
+   <button data-page="monthly">📅 Monthly Challenge</button><button data-page="suits">👕 Suit Store</button>
+   <button data-page="gadgets">🎒 Gadget Store</button><button data-page="custom">🎨 Customization</button>
+   <button data-page="cart">🛒 Cart</button><button data-page="wallet">💰 Wallet</button>
+   <button data-page="report">📊 Progress Report</button><button data-page="security">⏱ Inactivity Settings</button><button id="logoutButton">Logout</button>
+  </nav>
+  <div class="notice inactivity-bar" id="inactivityBar">
+   <span>🔒 Auto-lock in: <b id="inactivityCountdown">--:--</b></span>
+   <span class="small">If you are inactive, the alarm will ring and AAPQUID will lock.</span>
+   <button type="button" id="openSecurityButton">CHANGE TIMER</button>
+  </div>
+
+  <section id="home" class="page card">
+   <h1>Hello, Arihant! 👋</h1>
+   <div class="avatar-stage"><h2>YOUR CHARACTER MODEL</h2>
+    <div class="avatar-model" id="clickableModel" role="button" tabindex="0" aria-label="Open character customization" title="Click your model to customize">
+     <div class="person"><div class="head"><div class="hair"></div></div><div class="torso" id="modelTorso"></div><div class="legs"><i></i><i></i></div></div>
+     <div class="gadget-icon" id="modelGadget">🎒</div>
+    </div>
+    <div class="avatar-info"><span id="modelSuit">👕 Starter Suit</span><span id="modelGadgetName">🎒 School Bag</span></div>
+    <div id="badgeDisplay" class="hidden"><span class="aaplp">🌈 AAPLP MYTHICAL BADGE 🌈</span></div><p class="white-small">Tap your model to open your wardrobe and equip owned items.</p>
+    <h3 id="modelName">🌟 Explorer</h3>
+   </div>
+   <h2>Your Progress</h2>
+   <div class="stats">
+    <div class="stat">⭐ XP<span id="xp">0</span></div><div class="stat">💎 Gems<span id="gems">0</span></div>
+    <div class="stat">☑️ Ticks<span id="ticks">0</span></div><div class="stat">🎟️ MP Pass<span id="passes">0</span></div>
+    <div class="stat">🪙 AAP Money<span id="money">500</span></div><div class="stat">🏅 Level<span id="level">1</span></div>
+   </div>
+   <h3>Level Progress</h3><div class="progress"><div id="levelProgress"></div></div>
+   <p class="small">5 Ticks = 10 XP &nbsp; | &nbsp; 10 XP = 1 Gem &nbsp; | &nbsp; 1 completed worksheet = 10 Ticks</p>
+   <div class="notice"><b>Daily worksheet allowance:</b> <span id="homeRemaining">5</span> free worksheets left today. Reset in <b id="homeCountdown">--:--:--</b>.</div>
+   <p><a href="https://arihant152429.github.io/Aru/" target="_blank" rel="noopener">Click here to know more</a></p>
+   <button onclick="page('worksheet')">START WORKSHEET</button>
+  </section>
+
+  <section id="worksheet" class="page card hidden">
+   <h1>📘 Daily Worksheets</h1><p id="worksheetDate"></p>
+   <div class="stats"><div class="stat">Free left today<span id="freeLeft">5</span></div><div class="stat">Extra worksheets<span id="extraLeft">0</span></div><div class="stat">Reset countdown<span id="worksheetCountdown">--:--:--</span></div></div>
+   <div class="notice">You can complete <b>5 free worksheets each day</b>. After that, use an extra worksheet pack from the store. Each correct answer earns <b>5 XP</b>.</div>
+   <div id="worksheetArea"><button id="startWorksheetButton">START A WORKSHEET</button></div>
+  </section>
+
+  <section id="monthly" class="page card hidden">
+   <h1>📅 Monthly Challenge</h1><h2 id="monthTitle"></h2>
+   <p>Complete at least one worksheet every day. Green = completed; red = missed.</p>
+   <div class="calendar" id="calendar"></div>
+   <div class="stats" style="margin-top:15px"><div class="stat">Completed Days<span id="completedDays">0</span></div><div class="stat">MP Passes<span id="monthlyPasses">0</span></div></div>
+   <p class="notice">Complete all 30 days of the calendar to earn 1 MP Pass. One MP Pass is used whenever you save a customization.</p><p id="monthlyStatus"></p>
+  </section>
+
+  <section id="suits" class="page card hidden"><h1>👕 SUIT STORE</h1><p>Add suits to your cart first. They are NOT purchased until you confirm checkout. Equip owned suits in Customization.</p>
+   <h2>COMMON</h2><div id="commonSuits"></div><h2>RARE</h2><div id="rareSuits"></div><h2>EPIC</h2><div id="epicSuits"></div><h2>LEGENDARY</h2><div id="legendarySuits"></div><h2>EXCLUSIVE</h2><div id="exclusiveSuits"></div><h2>🌈 MYTHICAL — ONE-OF-A-KIND</h2><div id="mythicalSuits"></div>
+  </section>
+  <section id="gadgets" class="page card hidden"><h1>🎒 GADGET STORE</h1><p>Add gadgets to your cart first. They are NOT purchased until you confirm checkout. Equip owned gadgets in Customization.</p>
+   <h2>COMMON</h2><div id="commonGadgets"></div><h2>RARE</h2><div id="rareGadgets"></div><h2>EPIC</h2><div id="epicGadgets"></div><h2>LEGENDARY</h2><div id="legendaryGadgets"></div><h2>EXCLUSIVE</h2><div id="exclusiveGadgets"></div><h2>🌈 MYTHICAL — ONE-OF-A-KIND</h2><div id="mythicalGadgets"></div>
+  </section>
+  <section id="custom" class="page card hidden"><h1>🎨 CHARACTER CUSTOMIZATION</h1>
+   <p>Choose your owned suit and gadget. Each time you save a change, 1 MP Pass is required. There is no face category.</p>
+   <p>Available MP Passes: <b id="customPasses">0</b></p>
+   <div class="row"><div><h3>Choose Suit</h3><div id="customSuits"></div></div><div><h3>Choose Gadget</h3><div id="customGadgets"></div></div></div>
+   <h3>Character Title</h3><div id="styles"></div><p><b>Mythical AAPLP Badge:</b> Unlock for 1,000 gems OR 50,000 AAP Money, then choose WEAR or REMOVE. Mythical suits and gadgets can be equipped after purchase.</p><div id="badgeControls"></div>
+   <button id="saveCustomizationButton">USE 1 MP PASS & SAVE</button><p id="customMessage"></p>
+  </section>
+  <section id="cart" class="page card hidden"><h1>🛒 Shopping Cart</h1><div id="cartItems"></div><h3 id="cartTotal"></h3>
+   <label for="payment">Payment method</label><select id="payment"><option value="gems">💎 Gems</option><option value="money">🪙 AAP Money</option></select>
+   <button id="checkoutButton">PROCEED TO BUY</button><p id="cartMessage"></p>
+  </section>
+  <section id="wallet" class="page card hidden"><h1>💰 AAPQUID WALLET</h1>
+   <div class="stats"><div class="stat">Ticks<span id="walletTicks">0</span></div><div class="stat">XP<span id="walletXP">0</span></div><div class="stat">Gems<span id="walletGems">0</span></div><div class="stat">AAP Money<span id="walletMoney">500</span></div></div>
+   <h3>Ticks to XP</h3><p>5 Ticks = 10 XP</p><button id="convertTicksButton">CONVERT 5 TICKS</button>
+   <h3>XP to Gems</h3><p>10 XP = 1 Gem</p><button id="convertXPButton">CONVERT 10 XP</button>
+   <hr><h2>📚 EXTRA WORKSHEET PACKS</h2><p>Extra worksheets are added to your available balance after purchase with AAP Money.</p><div id="packs"></div><p id="packMessage"></p>
+  </section>
+  <section id="report" class="page card hidden"><h1>📊 Progress Report</h1><p>Your saved learning progress and worksheet scores.</p>
+   <div class="stats"><div class="stat">Worksheets<span id="reportWorksheets">0</span></div><div class="stat">Correct answers<span id="reportCorrect">0</span></div><div class="stat">Accuracy<span id="reportAccuracy">0%</span></div><div class="stat">Total XP<span id="reportXP">0</span></div></div>
+   <h2>Worksheet History</h2><div id="history"></div><button id="downloadReportButton">⬇ Download Progress Report</button>
+  </section>
+  <section id="security" class="page card hidden">
+   <h1>⏱ Inactivity Alarm Settings</h1>
+   <p>Choose how many minutes AAPQUID can stay inactive before it locks and the alarm rings.</p>
+   <label for="inactivityMinutesInput"><b>Inactivity time (minutes)</b></label>
+   <input id="inactivityMinutesInput" type="number" min="1" max="120" step="1" value="5">
+   <button type="button" id="saveInactivityButton">SAVE TIMER</button>
+   <p id="securityMessage" class="notice">Default timer: 5 minutes. You can set it from 1 to 120 minutes.</p>
+   <p class="small">When the alarm starts, enter the AAPQUID password in the lock window. The alarm will stop and the app will log out to the login page. Log in again to continue.</p>
+  </section>
+ </div>
+</div>
+<footer>AAPQUID 🚀 | LEARN • PLAY • GROW</footer>
+
+<div id="inactivityLock" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+ <div class="lock-panel">
+  <h1 id="lockTitle">🔒 AAPQUID LOCKED</h1>
+  <p>⏰ You were inactive. The alarm is ringing.</p>
+  <p>Enter your password to stop the alarm and log out.</p>
+  <input type="password" id="unlockPassword" placeholder="Enter AAPQUID password" autocomplete="current-password">
+  <button type="button" id="unlockAndLogoutButton">ENTER PASSWORD & LOG OUT</button>
+  <p id="unlockMessage" role="status"></p>
+ </div>
+</div>
+<script>
+"use strict";
+const PASSWORD="AAP152429",KEY="AAPQUID_FINAL_V2";
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+const month=()=>today().slice(0,7);
+function freshData(){return {xp:0,gems:0,ticks:0,passes:0,money:500,allowanceMonth:month(),dailyUsage:{},extraWorksheets:0,worksheetDates:[],history:[],purchased:[],cart:[],suit:"👕 Starter Suit",gadget:"🎒 School Bag",style:"🌟 Explorer",badgeOwned:false,badgeEquipped:false,lastMonthlyReward:"",inactivityMinutes:5}}
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||freshData()}catch(e){data=freshData()}
+function normalize(){const d=freshData();data={...d,...data};data.history=Array.isArray(data.history)?data.history:[];data.worksheetDates=Array.isArray(data.worksheetDates)?data.worksheetDates:[];data.purchased=Array.isArray(data.purchased)?data.purchased:[];data.cart=Array.isArray(data.cart)?data.cart:[];data.dailyUsage=data.dailyUsage||{};data.extraWorksheets=Number(data.extraWorksheets)||0;data.inactivityMinutes=Math.min(120,Math.max(1,parseInt(data.inactivityMinutes,10)||5))}
+normalize();
+const worksheets=[
+{title:"Worksheet 1 — Number Logic",qs:[["What comes next: 2, 4, 8, 16, __?",["18","24","32","30"],2],["Which number is odd?",["12","18","21","26"],2],["30 ÷ 5 = ?",["5","6","7","8"],1],["3, 6, 9, __, 15",["10","11","12","13"],2],["How many sides does a hexagon have?",["5","6","7","8"],1]]},
+{title:"Worksheet 2 — Maths Mission",qs:[["What is 125 + 75?",["180","190","200","210"],2],["Half of 3/4 is:",["3/8","1/2","2/4","1/4"],0],["A dozen means:",["10","11","12","20"],2],["What is 9 squared?",["18","72","81","99"],2],["Which is the smallest fraction?",["1/2","1/3","1/4","1/5"],3]]},
+{title:"Worksheet 3 — Science & Nature",qs:[["Which part of a plant absorbs water?",["Leaf","Root","Flower","Fruit"],1],["Which gas do humans need to breathe?",["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],0],["Which planet is called the Red Planet?",["Venus","Jupiter","Mars","Mercury"],2],["Water changes into vapour by:",["Freezing","Evaporation","Melting","Condensation"],1],["Which is a source of vitamin C?",["Orange","Rice","Butter","Salt"],0]]},
+{title:"Worksheet 4 — Reasoning Riddles",qs:[["A is taller than B. B is taller than C. Who is shortest?",["A","B","C","Cannot say"],2],["Which does not belong?",["Apple","Mango","Carrot","Banana"],2],["If today is Monday, after 3 days is:",["Tuesday","Wednesday","Thursday","Friday"],2],["You have 3 red and 2 blue balls. Total?",["4","5","6","7"],1],["Which shape has no corners?",["Square","Triangle","Circle","Rectangle"],2]]},
+{title:"Worksheet 5 — English & General Knowledge",qs:[["Choose the correct spelling.",["Beautifull","Beautiful","Beutiful","Beautifal"],1],["Opposite of ancient:",["Old","Modern","Historic","Past"],1],["Days in a leap year:",["364","365","366","367"],2],["Largest ocean:",["Atlantic","Indian","Arctic","Pacific"],3],["A pattern of stars is a:",["Galaxy","Constellation","Planet","Comet"],1]]}
+];
+const suits=[
+{name:"Starter Suit",icon:"👕",rarity:"common",gems:0,money:0,color:"#467be9"},
+{name:"Explorer Suit",icon:"🥼",rarity:"common",gems:10,money:100,color:"#51a5d8"},
+{name:"Red Hoodie",icon:"🧥",rarity:"common",gems:15,money:150,color:"#d84c65"},
+{name:"Blue Hero",icon:"🦸",rarity:"rare",gems:25,money:250,color:"#356ad7"},
+{name:"Ninja Suit",icon:"🥷",rarity:"rare",gems:30,money:300,color:"#42415d"},
+{name:"Knight Armour",icon:"🛡️",rarity:"rare",gems:35,money:350,color:"#8b9bb8"},
+{name:"Space Warrior",icon:"🚀",rarity:"epic",gems:50,money:500,color:"#754bd0"},
+{name:"Dragon Armour",icon:"🐉",rarity:"epic",gems:60,money:600,color:"#259d73"},
+{name:"Shadow Suit",icon:"🌑",rarity:"epic",gems:65,money:650,color:"#39364d"},
+{name:"Galaxy King",icon:"👑",rarity:"legendary",gems:80,money:800,color:"#a45acb"},
+{name:"Golden Astronaut",icon:"🧑‍🚀",rarity:"legendary",gems:90,money:900,color:"#d7a72c"},
+{name:"Fire Legend",icon:"🔥",rarity:"legendary",gems:100,money:1000,color:"#e66a36"},
+{name:"Cosmic Legend",icon:"🌌",rarity:"exclusive",gems:150,money:1500,color:"#4b4aa8"},
+{name:"Infinity Suit",icon:"♾️",rarity:"exclusive",gems:200,money:2000,color:"#9b58c9"},
+{name:"Diamond Warrior",icon:"💎",rarity:"exclusive",gems:250,money:2500,color:"#42b9c8"},
+{name:"AAPLP Mythical Suit",icon:"🌈",rarity:"mythical",gems:1000,money:50000,color:"#8b5cf6"}
+];
+const gadgets=[
+{name:"School Bag",icon:"🎒",rarity:"common",gems:0,money:0},{name:"Water Bottle",icon:"🧴",rarity:"common",gems:10,money:100},{name:"Sports Ball",icon:"⚽",rarity:"common",gems:15,money:150},
+{name:"Magic Wand",icon:"🪄",rarity:"rare",gems:25,money:250},{name:"Shield",icon:"🛡️",rarity:"rare",gems:30,money:300},{name:"Laser Tool",icon:"🔦",rarity:"rare",gems:35,money:350},
+{name:"Jetpack",icon:"🚀",rarity:"epic",gems:50,money:500},{name:"Power Sword",icon:"⚔️",rarity:"epic",gems:60,money:600},{name:"Thunder Hammer",icon:"🔨",rarity:"epic",gems:65,money:650},
+{name:"Golden Crown",icon:"👑",rarity:"legendary",gems:80,money:800},{name:"Dragon Wings",icon:"🪽",rarity:"legendary",gems:90,money:900},{name:"Galaxy Staff",icon:"✨",rarity:"legendary",gems:100,money:1000},
+{name:"Infinity Crystal",icon:"💎",rarity:"exclusive",gems:150,money:1500},{name:"Cosmic Wings",icon:"🦋",rarity:"exclusive",gems:200,money:2000},{name:"Ultimate Portal",icon:"🌀",rarity:"exclusive",gems:250,money:2500},
+{name:"AAPLP Mythical Gadget",icon:"🌈",rarity:"mythical",gems:1000,money:50000}
+];
+const packs=[{n:10,p:199},{n:15,p:299},{n:20,p:399},{n:25,p:499}];
+const styles=["🌟 Explorer","🚀 Space Hero","⚡ Lightning Star","🌌 Galaxy Guardian","🔥 Fire Champion","💎 Diamond Adventurer"];
+function save(){localStorage.setItem(KEY,JSON.stringify(data));update()}
+function monthlyAllowance(){if(data.allowanceMonth!==month()){data.money+=500;data.allowanceMonth=month();save()}}
+function usage(){return data.dailyUsage[today()]||0}
+function freeLeft(){return Math.max(0,5-usage())}
+function availableToday(){return freeLeft()+data.extraWorksheets}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));update();if(id==="monthly")renderCalendar();if(id==="suits")renderItems(suits,"suit");if(id==="gadgets")renderItems(gadgets,"gadget");if(id==="custom")renderCustomization();if(id==="cart")renderCart();if(id==="wallet")renderPacks();if(id==="report")renderReport();if(id==="worksheet")renderWorksheetHome();if(id==="security"){document.getElementById("inactivityMinutesInput").value=data.inactivityMinutes;document.getElementById("securityMessage").textContent="Current inactivity limit: "+data.inactivityMinutes+" minute(s)."}}
+document.querySelectorAll("nav [data-page]").forEach(b=>b.addEventListener("click",()=>page(b.dataset.page)));
+document.getElementById("clickableModel").addEventListener("click",()=>page("custom"));document.getElementById("clickableModel").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();page("custom")}});
+document.getElementById("loginButton").addEventListener("click",doLogin);
+document.getElementById("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+function doLogin(){primeAlarmAudio();const val=document.getElementById("loginPassword").value;if(val!==PASSWORD){document.getElementById("loginMessage").textContent="Incorrect password. Please try again.";return}monthlyAllowance();document.getElementById("loginMessage").textContent="";document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");page("home");startInactivityMonitor()}
+document.getElementById("logoutButton").addEventListener("click",logoutToLogin);
+function update(){
+const ids={xp:data.xp,gems:data.gems,ticks:data.ticks,passes:data.passes,money:data.money,level:Math.floor(data.xp/100)+1,walletTicks:data.ticks,walletXP:data.xp,walletGems:data.gems,walletMoney:data.money,customPasses:data.passes,homeRemaining:availableToday(),freeLeft:freeLeft(),extraLeft:data.extraWorksheets,homeCountdown:countdown(),worksheetCountdown:countdown()};
+for(const [id,v] of Object.entries(ids)){const el=document.getElementById(id);if(el)el.textContent=v}
+const prog=document.getElementById("levelProgress");if(prog)prog.style.width=(data.xp%100)+"%";
+document.getElementById("modelSuit").textContent=data.suit;document.getElementById("modelGadgetName").textContent=data.gadget;
+document.getElementById("modelGadget").textContent=(gadgets.find(x=>data.gadget.endsWith(x.name))||gadgets[0]).icon;
+const s=suits.find(x=>data.suit.endsWith(x.name))||suits[0];document.getElementById("modelTorso").style.background=s.color;
+document.getElementById("modelName").textContent=data.style;const timerInput=document.getElementById("inactivityMinutesInput");if(timerInput&&document.activeElement!==timerInput)timerInput.value=data.inactivityMinutes;const timerDisplay=document.getElementById("inactivityCountdown");if(timerDisplay)timerDisplay.textContent=isLoggedIn?formatInactivityTime(remainingInactivitySeconds()):"--:--";
+document.getElementById("badgeDisplay").classList.toggle("hidden",!data.badgeOwned||!data.badgeEquipped);
+document.getElementById("worksheetDate").textContent="Date: "+today();
+document.getElementById("dailyUsageLabel")?.replaceChildren();
+}
+function countdown(){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);let ms=end-now;const h=String(Math.floor(ms/3600000)).padStart(2,"0"),m=String(Math.floor(ms%3600000/60000)).padStart(2,"0"),s=String(Math.floor(ms%60000/1000)).padStart(2,"0");return `${h}:${m}:${s}`}
+function renderWorksheetHome(){const area=document.getElementById("worksheetArea");area.innerHTML=`<h3>Worksheets remaining today: ${availableToday()}</h3><button id="startWorksheetButton" ${availableToday()<=0?"disabled":""}>START A WORKSHEET</button>${availableToday()<=0?'<p class="notice">You have used all worksheets for today. Buy an extra worksheet pack in Wallet.</p>':""}`;document.getElementById("startWorksheetButton").addEventListener("click",startWorksheet)}
+let currentQuestions=[],qIndex=0,score=0,locked=false,usedExtra=false;
+function startWorksheet(){if(availableToday()<=0){alert("No worksheets left today. Buy an extra pack.");return}usedExtra=freeLeft()<=0;currentQuestions=worksheets[Math.floor(Math.random()*worksheets.length)].qs;qIndex=0;score=0;locked=false;showQuestion()}
+function showQuestion(){const area=document.getElementById("worksheetArea"),q=currentQuestions[qIndex];area.innerHTML=`<h3>Question ${qIndex+1} of ${currentQuestions.length}</h3><h2>${q[0]}</h2>`;q[1].forEach((a,i)=>{const b=document.createElement("button");b.className="option";b.textContent=a;b.addEventListener("click",()=>answer(i,b));area.appendChild(b)});const feedback=document.createElement("p");feedback.id="feedback";area.appendChild(feedback);const next=document.createElement("button");next.id="nextQuestion";next.textContent=qIndex===currentQuestions.length-1?"FINISH WORKSHEET":"NEXT";next.disabled=true;next.addEventListener("click",nextQuestion);area.appendChild(next)}
+function answer(i,btn){if(locked)return;locked=true;const correct=currentQuestions[qIndex][2];document.querySelectorAll("#worksheetArea .option").forEach((b,j)=>{b.disabled=true;if(j===correct)b.classList.add("correct")});if(i===correct){score++;document.getElementById("feedback").textContent="Correct! +5 XP 🎉"}else{btn.classList.add("wrong");document.getElementById("feedback").textContent="Not quite. The correct answer is highlighted."}document.getElementById("nextQuestion").disabled=false}
+function nextQuestion(){qIndex++;locked=false;if(qIndex<currentQuestions.length){showQuestion();return}const date=today();if(usedExtra)data.extraWorksheets=Math.max(0,data.extraWorksheets-1);else data.dailyUsage[date]=usage()+1;data.xp+=score*5;data.ticks+=10;data.worksheetDates.push(date);data.history.push({date,score,total:currentQuestions.length,xp:score*5,extra:usedExtra});checkMPPass();save();renderCalendar();document.getElementById("worksheetArea").innerHTML=`<h2>🎉 Worksheet Completed!</h2><h3>Score: ${score}/${currentQuestions.length}</h3><h3>⭐ ${score*5} XP earned</h3><h3>☑️ 10 Ticks earned</h3><button id="anotherWorksheetButton">BACK TO WORKSHEETS</button>`;document.getElementById("anotherWorksheetButton").addEventListener("click",renderWorksheetHome)}
+function checkMPPass(){const m=month(),days=new Set(data.worksheetDates.filter(d=>d.startsWith(m)).map(d=>Number(d.slice(-2))));if(days.size>=30&&data.lastMonthlyReward!==m){data.passes++;data.lastMonthlyReward=m;alert("🎉 You earned 1 MP Pass!")}}
+function renderCalendar(){const [y,m]=month().split("-").map(Number),total=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay(),current=new Date().getDate(),days=new Set(data.worksheetDates.filter(d=>d.startsWith(month())).map(d=>Number(d.slice(-2))));document.getElementById("monthTitle").textContent=new Date(y,m-1,1).toLocaleString("en",{month:"long",year:"numeric"});let html=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<div class="day"><b>${x}</b></div>`).join("");for(let i=0;i<first;i++)html+="<div></div>";for(let d=1;d<=total;d++){const done=days.has(d),past=d<current;html+=`<div class="day ${done?"done":past?"missed":""} ${d===current?"today":""}">${d}<br>${done?"✓":past?"✕":"·"}</div>`}document.getElementById("calendar").innerHTML=html;document.getElementById("completedDays").textContent=days.size;document.getElementById("monthlyPasses").textContent=data.passes;document.getElementById("monthlyStatus").textContent=days.size>=30?"🎉 Monthly challenge completed!":"Complete worksheets on "+(30-days.size)+" more calendar days to earn the pass (30-day months only)."}
+function renderItems(list,type){const cats=["common","rare","epic","legendary","exclusive","mythical"];cats.forEach(cat=>{const area=document.getElementById(cat+(type==="suit"?"Suits":"Gadgets"));if(!area)return;area.innerHTML="";list.filter(x=>x.rarity===cat).forEach(item=>{const owned=item.gems===0||data.purchased.includes(type+":"+item.name);const inCart=data.cart.some(x=>x.type===type&&x.name===item.name);const div=document.createElement("div");div.className="item "+cat;div.innerHTML=`<div class="icon">${item.icon}</div><b>${item.name}</b><p>${cat.toUpperCase()}</p><p>💎 ${item.gems.toLocaleString()} Gems OR</p><p>🪙 ${item.money.toLocaleString()} AAP Money</p>`;const b=document.createElement("button");b.textContent=owned?"OWNED":inCart?"IN CART":"ADD TO CART";b.disabled=owned||inCart;b.addEventListener("click",()=>addToCart(item,type));div.appendChild(b);area.appendChild(div)})})}
+function addToCart(item,type){if(data.purchased.includes(type+":"+item.name)){alert("You already own this item!");return}if(data.cart.some(x=>x.type===type&&x.name===item.name)){alert("Already in cart!");return}data.cart.push({...item,type});save();renderItems(type==="suit"?suits:gadgets,type);alert("Added to cart only. It has NOT been purchased. Open Cart and press PROCEED TO BUY when you are ready.")}
+function renderCart(){const area=document.getElementById("cartItems");area.innerHTML="";document.getElementById("cartMessage").textContent="";if(!data.cart.length){area.textContent="Your cart is empty.";document.getElementById("cartTotal").textContent="";return}data.cart.forEach((x,i)=>{const line=document.createElement("div");line.className="cartline";line.innerHTML=`<span>${x.icon} ${x.name}<br><small>💎 ${x.gems.toLocaleString()} Gems OR 🪙 ${x.money.toLocaleString()} AAP Money</small></span><button>REMOVE</button>`;line.querySelector("button").addEventListener("click",()=>{data.cart.splice(i,1);save();renderCart()});area.appendChild(line)});updateCartTotal()}
+function updateCartTotal(){const method=document.getElementById("payment").value,total=data.cart.reduce((s,x)=>s+(method==="gems"?x.gems:x.money),0);document.getElementById("cartTotal").textContent="Total: "+total+(method==="gems"?" Gems":" AAP Money")}
+document.getElementById("payment").addEventListener("change",updateCartTotal);
+function checkout(){if(!data.cart.length)return;const method=document.getElementById("payment").value,total=data.cart.reduce((s,x)=>s+(method==="gems"?x.gems:x.money),0),balance=method==="gems"?data.gems:data.money;if(balance<total){document.getElementById("cartMessage").textContent="Not enough balance!";return}if(method==="gems")data.gems-=total;else data.money-=total;data.cart.forEach(x=>{const key=x.type+":"+x.name;if(!data.purchased.includes(key))data.purchased.push(key)});data.cart=[];save();renderCart();renderItems(suits,"suit");renderItems(gadgets,"gadget");document.getElementById("cartMessage").textContent="🎉 Purchase successful! Your items now show OWNED. Open your model or Customization to wear them."}
+document.getElementById("checkoutButton").addEventListener("click",checkout);
+let selectedSuit=data.suit,selectedGadget=data.gadget,selectedStyle=data.style;
+function renderCustomization(){selectedSuit=data.suit;selectedGadget=data.gadget;selectedStyle=data.style;document.getElementById("customSuits").innerHTML="";document.getElementById("customGadgets").innerHTML="";document.getElementById("styles").innerHTML="";const ownS=[suits[0],...suits.slice(1).filter(x=>data.purchased.includes("suit:"+x.name))],ownG=[gadgets[0],...gadgets.slice(1).filter(x=>data.purchased.includes("gadget:"+x.name))];ownS.forEach(x=>addChoice("customSuits",x.icon+" "+x.name,()=>selectedSuit=x.icon+" "+x.name,selectedSuit===x.icon+" "+x.name));ownG.forEach(x=>addChoice("customGadgets",x.icon+" "+x.name,()=>selectedGadget=x.icon+" "+x.name,selectedGadget===x.icon+" "+x.name));styles.forEach(x=>addChoice("styles",x,()=>selectedStyle=x,selectedStyle===x));document.getElementById("customPasses").textContent=data.passes;renderBadgeControls()}
+function renderBadgeControls(){const area=document.getElementById("badgeControls");area.innerHTML="";if(!data.badgeOwned){const g=document.createElement("button");g.textContent="UNLOCK AAPLP BADGE — 1,000 GEMS";g.addEventListener("click",()=>unlockBadge("gems"));const m=document.createElement("button");m.textContent="UNLOCK AAPLP BADGE — 50,000 AAP MONEY";m.addEventListener("click",()=>unlockBadge("money"));area.append(g,m);return}const wear=document.createElement("button");wear.textContent=data.badgeEquipped?"REMOVE AAPLP BADGE":"WEAR AAPLP BADGE";wear.addEventListener("click",()=>{data.badgeEquipped=!data.badgeEquipped;save();renderBadgeControls();document.getElementById("customMessage").textContent=data.badgeEquipped?"🌈 AAPLP badge equipped!":"AAPLP badge removed."});area.appendChild(wear)}
+function unlockBadge(method){const cost=method==="gems"?1000:50000,field=method==="gems"?"gems":"money",label=method==="gems"?"gems":"AAP Money";if(data[field]<cost){document.getElementById("customMessage").textContent="You need "+cost.toLocaleString()+" "+label+" to unlock the AAPLP badge.";return}data[field]-=cost;data.badgeOwned=true;data.badgeEquipped=true;save();renderBadgeControls();document.getElementById("customMessage").textContent="🌈 AAPLP mythical badge unlocked and equipped!"}
+function addChoice(id,label,fn,selected){const b=document.createElement("button");b.textContent=(selected?"✓ ":"")+label;b.style.background=selected?"#2c9c75":"#7045d8";b.addEventListener("click",()=>{fn();renderCustomization()});document.getElementById(id).appendChild(b)}
+function saveCustomization(){if(data.passes<1){document.getElementById("customMessage").textContent="You need 1 MP Pass. Complete the Monthly Challenge to earn one.";return}data.passes--;data.suit=selectedSuit;data.gadget=selectedGadget;data.style=selectedStyle;save();document.getElementById("customMessage").textContent="🎉 Customization saved! 1 MP Pass used.";renderCustomization()}
+document.getElementById("saveCustomizationButton").addEventListener("click",saveCustomization);
+function convertTicks(){if(data.ticks<5){alert("You need 5 ticks!");return}data.ticks-=5;data.xp+=10;save();alert("10 XP earned!")}
+function convertXP(){if(data.xp<10){alert("You need 10 XP!");return}data.xp-=10;data.gems++;save();alert("1 Gem earned!")}
+document.getElementById("convertTicksButton").addEventListener("click",convertTicks);document.getElementById("convertXPButton").addEventListener("click",convertXP);
+function renderPacks(){const area=document.getElementById("packs");area.innerHTML="";packs.forEach(p=>{const div=document.createElement("div");div.className="item";div.innerHTML=`<div class="icon">📚</div><b>${p.n} Extra Worksheets</b><h3>${p.p} AAP Money</h3>`;const b=document.createElement("button");b.textContent="BUY PACK";b.addEventListener("click",()=>buyPack(p));div.appendChild(b);area.appendChild(div)})}
+function buyPack(p){if(data.money<p.p){document.getElementById("packMessage").textContent="Not enough AAP Money.";return}data.money-=p.p;data.extraWorksheets+=p.n;save();document.getElementById("packMessage").textContent=`Success! ${p.n} extra worksheets added. Available today: ${availableToday()}.`}
+function renderReport(){const total=data.history.length,correct=data.history.reduce((s,x)=>s+x.score,0),possible=data.history.reduce((s,x)=>s+x.total,0),acc=possible?Math.round(correct/possible*100):0;document.getElementById("reportWorksheets").textContent=total;document.getElementById("reportCorrect").textContent=correct;document.getElementById("reportAccuracy").textContent=acc+"%";document.getElementById("reportXP").textContent=data.xp;const area=document.getElementById("history");area.innerHTML=total?data.history.slice().reverse().map(x=>`<div class="cartline"><span>${x.date} ${x.extra?"(Extra)":""}</span><b>${x.score}/${x.total} correct · ${x.xp} XP</b></div>`).join(""):"No worksheets completed yet."}
+function downloadReport(){const lines=["AAPQUID PROGRESS REPORT","Student: Arihant | Class 6","Generated: "+new Date().toLocaleString(),"","Total worksheets: "+data.history.length,"Total correct answers: "+data.history.reduce((s,x)=>s+x.score,0),"Total XP: "+data.xp,"Gems: "+data.gems,"Ticks: "+data.ticks,"AAP Money: "+data.money,"MP Passes: "+data.passes,"AAPLP Badge owned: "+(data.badgeOwned?"Yes":"No"),"AAPLP Badge equipped: "+(data.badgeEquipped?"Yes":"No"),"","WORKSHEET HISTORY",...data.history.map(x=>`${x.date} | ${x.score}/${x.total} correct | ${x.xp} XP${x.extra?" | Extra worksheet":""}`)];const blob=new Blob([lines.join("\n")],{type:"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="AAPQUID-Progress-Report.txt";a.click();URL.revokeObjectURL(url)}
+document.getElementById("downloadReportButton").addEventListener("click",downloadReport);
+
+/* INACTIVITY TIMER + ALARM LOCK */
+let isLoggedIn=false, alarmActive=false, lastActivityAt=0, inactivityTicker=null, alarmTicker=null, alarmAudioContext=null;
+function formatInactivityTime(seconds){
+ const s=Math.max(0,Math.ceil(seconds)),m=Math.floor(s/60),r=s%60;
+ return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
+}
+function remainingInactivitySeconds(){
+ if(!isLoggedIn)return 0;
+ return Math.max(0,data.inactivityMinutes*60-(Date.now()-lastActivityAt)/1000);
+}
+function primeAlarmAudio(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(AudioCtx&&!alarmAudioContext)alarmAudioContext=new AudioCtx();
+  if(alarmAudioContext&&alarmAudioContext.state==="suspended")alarmAudioContext.resume().catch(()=>{});
+ }catch(e){}
+}
+function playAlarmTone(){
+ try{
+  if(!alarmAudioContext)return;
+  if(alarmAudioContext.state==="suspended")alarmAudioContext.resume().catch(()=>{});
+  const now=alarmAudioContext.currentTime,osc=alarmAudioContext.createOscillator(),gain=alarmAudioContext.createGain();
+  osc.type="square";osc.frequency.setValueAtTime(880,now);
+  gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.16,now+0.025);
+  gain.gain.setValueAtTime(0.16,now+0.18);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.34);
+  osc.connect(gain);gain.connect(alarmAudioContext.destination);osc.start(now);osc.stop(now+0.36);
+ }catch(e){}
+}
+function startAlarm(){
+ if(alarmActive)return;
+ alarmActive=true;
+ document.getElementById("inactivityLock").classList.remove("hidden");
+ document.getElementById("unlockPassword").value="";
+ document.getElementById("unlockMessage").textContent="";
+ document.getElementById("unlockPassword").focus();
+ playAlarmTone();
+ alarmTicker=setInterval(playAlarmTone,750);
+ try{if(navigator.vibrate)navigator.vibrate([350,150,350,150,600])}catch(e){}
+}
+function stopAlarm(){
+ if(alarmTicker){clearInterval(alarmTicker);alarmTicker=null}
+ try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}
+ alarmActive=false;
+ document.getElementById("inactivityLock").classList.add("hidden");
+}
+function updateInactivityTicker(){
+ if(!isLoggedIn||alarmActive)return;
+ const remaining=remainingInactivitySeconds();
+ const el=document.getElementById("inactivityCountdown");
+ if(el)el.textContent=formatInactivityTime(remaining);
+ if(remaining<=0)startAlarm();
+}
+function startInactivityMonitor(){
+ isLoggedIn=true;alarmActive=false;lastActivityAt=Date.now();
+ if(inactivityTicker)clearInterval(inactivityTicker);
+ inactivityTicker=setInterval(updateInactivityTicker,250);
+ updateInactivityTicker();
+}
+function recordActivity(event){
+ if(!isLoggedIn||alarmActive)return;
+ if(event&&event.target&&event.target.closest&&event.target.closest("#inactivityLock"))return;
+ lastActivityAt=Date.now();
+ const el=document.getElementById("inactivityCountdown");
+ if(el)el.textContent=formatInactivityTime(data.inactivityMinutes*60);
+}
+["pointerdown","keydown","touchstart","scroll","mousemove"].forEach(type=>{
+ document.addEventListener(type,recordActivity,{passive:true});
+});
+function logoutToLogin(){
+ stopAlarm();
+ isLoggedIn=false;
+ if(inactivityTicker){clearInterval(inactivityTicker);inactivityTicker=null}
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("loginPassword").value="";
+ document.getElementById("loginMessage").textContent="";
+ document.getElementById("inactivityCountdown").textContent="--:--";
+}
+function handleAlarmPassword(){
+ const entered=document.getElementById("unlockPassword").value;
+ if(entered!==PASSWORD){
+  document.getElementById("unlockMessage").textContent="Incorrect password. The alarm will keep ringing.";
+  document.getElementById("unlockPassword").select();
+  return;
+ }
+ stopAlarm();
+ logoutToLogin();
+}
+document.getElementById("unlockAndLogoutButton").addEventListener("click",handleAlarmPassword);
+document.getElementById("unlockPassword").addEventListener("keydown",e=>{if(e.key==="Enter")handleAlarmPassword()});
+document.getElementById("openSecurityButton").addEventListener("click",()=>page("security"));
+document.getElementById("saveInactivityButton").addEventListener("click",()=>{
+ const raw=Number(document.getElementById("inactivityMinutesInput").value);
+ if(!Number.isFinite(raw)||raw<1||raw>120||!Number.isInteger(raw)){
+  document.getElementById("securityMessage").textContent="Enter a whole number from 1 to 120 minutes.";
+  return;
+ }
+ data.inactivityMinutes=raw;save();
+ if(isLoggedIn&&!alarmActive)lastActivityAt=Date.now();
+ document.getElementById("securityMessage").textContent="Saved! AAPQUID will lock after "+raw+" minute(s) without activity.";
+});
+
+monthlyAllowance();update();setInterval(()=>{const c=countdown();["homeCountdown","worksheetCountdown"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=c})},1000);
+</script>
+</body>
+</html>
